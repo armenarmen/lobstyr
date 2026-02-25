@@ -1,0 +1,84 @@
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Tool Approvals</h1>
+
+  <%# New Approval Form %>
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+    <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Add Approval Rule</h2>
+
+    <%= form_with model: ToolApproval.new, url: tool_approvals_path, class: "space-y-4" do |f| %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :tool_name, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+          <%= f.select :tool_name,
+              ToolRegistry::TOOLS.map { |t| [t.tool_name.titleize, t.tool_name] },
+              {}, class: "mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2" %>
+        </div>
+        <div>
+          <%= f.label :decision, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+          <%= f.select :decision, [["Allow", "allow"], ["Deny", "deny"], ["Ask", "ask"]],
+              {}, class: "mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2" %>
+        </div>
+      </div>
+      <div>
+        <%= f.label :pattern, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+        <%= f.text_field :pattern, placeholder: "Optional regex pattern (e.g., git.*)",
+            class: "mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2" %>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Leave blank to match all uses of this tool.</p>
+      </div>
+      <div>
+        <%= f.label :reason, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+        <%= f.text_field :reason, placeholder: "Optional reason",
+            class: "mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2" %>
+      </div>
+      <div class="flex justify-end">
+        <%= f.submit "Add Rule",
+            class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700" %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Existing Rules %>
+  <% if @approvals.any? %>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-900/50">
+          <tr>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Tool</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Pattern</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Decision</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Reason</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <% @approvals.each do |approval| %>
+            <tr>
+              <td class="px-4 py-3 text-sm text-gray-900 dark:text-white"><%= approval.tool_name %></td>
+              <td class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 font-mono"><%= approval.pattern || "*" %></td>
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                  <%= case approval.decision
+                      when 'allow' then 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
+                      when 'deny' then 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+                      else 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400'
+                      end %>">
+                  <%= approval.decision %>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400"><%= approval.reason %></td>
+              <td class="px-4 py-3 text-right">
+                <%= button_to "Delete", tool_approval_path(approval), method: :delete,
+                    class: "text-sm text-red-600 dark:text-red-400 hover:underline",
+                    data: { turbo_confirm: "Delete this rule?" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="text-center py-8">
+      <p class="text-gray-500 dark:text-gray-400">No approval rules configured. Add rules above to control tool permissions.</p>
+    </div>
+  <% end %>
+</div>

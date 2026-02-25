@@ -1,0 +1,75 @@
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+
+  <%# Stats %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+      <p class="text-sm text-gray-500 dark:text-gray-400">Conversations</p>
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1"><%= @total_conversations %></p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+      <p class="text-sm text-gray-500 dark:text-gray-400">Messages Today</p>
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1"><%= @messages_today %></p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+      <p class="text-sm text-gray-500 dark:text-gray-400">Memories</p>
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1"><%= @memory_count %></p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+      <p class="text-sm text-gray-500 dark:text-gray-400">Active Skills</p>
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1"><%= @skill_count %></p>
+    </div>
+  </div>
+
+  <%# Agent Info %>
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Agent: <%= @agent.name %></h2>
+      <%= link_to "Settings", edit_agent_path(@agent),
+          class: "text-sm text-indigo-600 dark:text-indigo-400 hover:underline" %>
+    </div>
+    <div class="grid grid-cols-2 gap-4 text-sm">
+      <div>
+        <span class="text-gray-500 dark:text-gray-400">Model:</span>
+        <span class="text-gray-900 dark:text-white ml-1"><%= @agent.primary_model %></span>
+      </div>
+      <div>
+        <span class="text-gray-500 dark:text-gray-400">Autonomy:</span>
+        <span class="text-gray-900 dark:text-white ml-1"><%= @agent.autonomy_level.humanize %></span>
+      </div>
+      <div>
+        <span class="text-gray-500 dark:text-gray-400">Heartbeat:</span>
+        <span class="text-gray-900 dark:text-white ml-1"><%= @agent.heartbeat_enabled? ? "Enabled (#{@agent.heartbeat_interval_minutes}m)" : "Disabled" %></span>
+      </div>
+      <div>
+        <span class="text-gray-500 dark:text-gray-400">Heartbeat Model:</span>
+        <span class="text-gray-900 dark:text-white ml-1"><%= @agent.heartbeat_model %></span>
+      </div>
+    </div>
+  </div>
+
+  <%# Recent Conversations %>
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Conversations</h2>
+      <%= link_to "View all", conversations_path,
+          class: "text-sm text-indigo-600 dark:text-indigo-400 hover:underline" %>
+    </div>
+    <% if @recent_conversations.any? %>
+      <div class="space-y-2">
+        <% @recent_conversations.each do |conv| %>
+          <%= link_to conversation_path(conv), class: "block p-3 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700/50 transition" do %>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-900 dark:text-white font-medium"><%= conv.display_title %></span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">
+                <%= conv.last_activity_at ? time_ago_in_words(conv.last_activity_at) + " ago" : "New" %>
+              </span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-gray-500 dark:text-gray-400">No conversations yet.</p>
+    <% end %>
+  </div>
+</div>

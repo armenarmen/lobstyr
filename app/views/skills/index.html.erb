@@ -1,0 +1,39 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Skills</h1>
+    <%= link_to "New Skill", new_skill_path,
+        class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700" %>
+  </div>
+
+  <% if @skills.any? %>
+    <div class="space-y-3">
+      <% @skills.each do |skill| %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-700">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                           <%= skill.enabled? ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' %>">
+                <%= skill.enabled? ? "Active" : "Disabled" %>
+              </span>
+              <h3 class="text-sm font-medium text-gray-900 dark:text-white"><%= skill.name %></h3>
+              <span class="text-xs text-gray-500 dark:text-gray-400">(<%= skill.source || "database" %>)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <%= link_to "Edit", edit_skill_path(skill), class: "text-sm text-indigo-600 dark:text-indigo-400 hover:underline" %>
+              <%= button_to "Delete", skill_path(skill), method: :delete,
+                  class: "text-sm text-red-600 dark:text-red-400 hover:underline",
+                  data: { turbo_confirm: "Delete this skill?" } %>
+            </div>
+          </div>
+          <% if skill.instructions.present? %>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 truncate"><%= skill.instructions.truncate(200) %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-12">
+      <p class="text-gray-500 dark:text-gray-400">No skills configured. Create one or add SKILL.md files to lobstyr/skills/.</p>
+    </div>
+  <% end %>
+</div>

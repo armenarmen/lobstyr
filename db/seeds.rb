@@ -1,9 +1,11 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Create default agent
+Agent.find_or_create_by!(name: "Lobstyr") do |agent|
+  agent.soul = File.read(Rails.root.join("lobstyr/SOUL.md"))
+  agent.heartbeat_instructions = File.read(Rails.root.join("lobstyr/HEARTBEAT.md"))
+  agent.primary_model = "claude_sonnet"
+  agent.heartbeat_model = "claude_haiku"
+  agent.heartbeat_enabled = false
+  agent.autonomy_level = :full
+end
+
+puts "Seeded default agent: Lobstyr"

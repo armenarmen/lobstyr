@@ -1,0 +1,17 @@
+<div class="flex <%= message.role == 'user' ? 'justify-end' : 'justify-start' %>">
+  <div class="max-w-[80%] rounded-lg px-4 py-2 <%= message_classes(message) %>">
+    <% if message.role == 'tool' %>
+      <div class="text-xs font-mono">
+        <span class="font-semibold">Tool Result</span>
+        <pre class="mt-1 whitespace-pre-wrap text-xs overflow-x-auto"><%= message.content&.truncate(500) %></pre>
+      </div>
+    <% else %>
+      <div class="prose prose-sm dark:prose-invert max-w-none">
+        <%= render_markdown(message.content || "") %>
+      </div>
+    <% end %>
+    <div class="text-xs mt-1 opacity-50">
+      <%= message.created_at.strftime("%H:%M") %>
+    </div>
+  </div>
+</div>

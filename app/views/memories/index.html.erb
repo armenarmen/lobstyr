@@ -1,0 +1,56 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Memories</h1>
+  </div>
+
+  <%# Search %>
+  <div>
+    <%= form_with url: memories_path, method: :get, class: "flex gap-2" do %>
+      <input type="text" name="q" value="<%= params[:q] %>" placeholder="Search memories..."
+             class="flex-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 text-sm">
+      <button type="submit"
+              class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700">
+        Search
+      </button>
+    <% end %>
+  </div>
+
+  <% if @memories.any? %>
+    <div class="space-y-2">
+      <% @memories.each do |memory| %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-700">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <% if memory.category.present? %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-400">
+                    <%= memory.category %>
+                  </span>
+                <% end %>
+                <% if memory.key.present? %>
+                  <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">key: <%= memory.key %></span>
+                <% end %>
+              </div>
+              <p class="text-sm text-gray-900 dark:text-white"><%= memory.content.truncate(300) %></p>
+              <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                Last accessed: <%= memory.last_accessed_at ? time_ago_in_words(memory.last_accessed_at) + " ago" : "Never" %>
+              </p>
+            </div>
+            <div class="flex items-center gap-2 ml-4">
+              <%= link_to "Edit", edit_memory_path(memory), class: "text-sm text-indigo-600 dark:text-indigo-400 hover:underline" %>
+              <%= button_to "Delete", memory_path(memory), method: :delete,
+                  class: "text-sm text-red-600 dark:text-red-400 hover:underline",
+                  data: { turbo_confirm: "Delete this memory?" } %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-12">
+      <p class="text-gray-500 dark:text-gray-400">
+        <%= params[:q].present? ? "No memories found for \"#{params[:q]}\"." : "No memories yet. Your agent will create them during conversations." %>
+      </p>
+    </div>
+  <% end %>
+</div>

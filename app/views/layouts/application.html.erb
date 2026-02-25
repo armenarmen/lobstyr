@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html class="h-full">
   <head>
     <title><%= content_for(:title) || "Lobstyr" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,19 +11,32 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="h-full bg-gray-50 dark:bg-gray-900">
+    <% if session[:authenticated] %>
+      <%= render "shared/nav" %>
+    <% end %>
+
+    <main class="<%= session[:authenticated] ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6' : '' %>">
+      <% if flash[:notice] %>
+        <div class="mb-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 p-3 rounded-md text-sm">
+          <%= flash[:notice] %>
+        </div>
+      <% end %>
+      <% if flash[:alert] && !controller_name.in?(%w[sessions]) %>
+        <div class="mb-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 p-3 rounded-md text-sm">
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
   </body>
 </html>

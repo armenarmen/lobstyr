@@ -1,0 +1,72 @@
+shared: &shared
+  auth:
+    password_digest: "<%= ENV.fetch('LOBSTYR_PASSWORD_DIGEST', BCrypt::Password.create('lobstyr').to_s) %>"
+    session_expiry: 30
+
+  models:
+    claude_sonnet:
+      provider: anthropic
+      model_id: claude-sonnet-4-20250514
+    claude_haiku:
+      provider: anthropic
+      model_id: claude-haiku-4-20250514
+    claude_opus:
+      provider: anthropic
+      model_id: claude-opus-4-20250514
+    gpt4o:
+      provider: openai
+      model_id: gpt-4o
+    gpt4o_mini:
+      provider: openai
+      model_id: gpt-4o-mini
+    ollama_llama:
+      provider: ollama
+      model_id: llama3.2
+
+  providers:
+    anthropic:
+      api_key: "<%= ENV.fetch('ANTHROPIC_API_KEY', '') %>"
+    openai:
+      api_key: "<%= ENV.fetch('OPENAI_API_KEY', '') %>"
+    ollama:
+      base_url: "<%= ENV.fetch('OLLAMA_BASE_URL', 'http://localhost:11434') %>"
+
+  security:
+    allowed_paths:
+      - "<%= Rails.root %>"
+    denied_paths:
+      - /etc/shadow
+      - /etc/passwd
+      - "<%= Rails.root.join('.env') %>"
+      - "<%= Rails.root.join('config/credentials') %>"
+      - "<%= Rails.root.join('config/master.key') %>"
+    blocked_commands:
+      - "rm -rf /"
+      - mkfs
+      - "dd if="
+      - shutdown
+      - reboot
+      - halt
+      - poweroff
+
+  defaults:
+    primary_model: claude_sonnet
+    heartbeat_model: claude_haiku
+    heartbeat_interval_minutes: 30
+    max_tool_iterations: 25
+    max_heartbeat_messages: 100
+
+development:
+  <<: *shared
+
+test:
+  <<: *shared
+  auth:
+    password_digest: "<%= BCrypt::Password.create('test').to_s %>"
+    session_expiry: 1
+
+production:
+  <<: *shared
+  auth:
+    password_digest: "<%= ENV.fetch('LOBSTYR_PASSWORD_DIGEST', '') %>"
+    session_expiry: 30
