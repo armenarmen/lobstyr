@@ -25,11 +25,11 @@ shared: &shared
 
   providers:
     anthropic:
-      api_key: "<%= ENV.fetch('ANTHROPIC_API_KEY', '') %>"
+      api_key: "<%= Rails.application.credentials.dig(:anthropic, :api_key) %>"
     openai:
-      api_key: "<%= ENV.fetch('OPENAI_API_KEY', '') %>"
+      api_key: "<%= Rails.application.credentials.dig(:openai, :api_key) %>"
     ollama:
-      base_url: "<%= ENV.fetch('OLLAMA_BASE_URL', 'http://localhost:11434') %>"
+      base_url: "<%= Rails.application.credentials.dig(:ollama, :base_url) || 'http://localhost:11434' %>"
 
   security:
     allowed_paths:
@@ -68,5 +68,5 @@ test:
 production:
   <<: *shared
   auth:
-    password_digest: "<%= ENV.fetch('LOBSTYR_PASSWORD_DIGEST', '') %>"
+    password_digest: "<%= Rails.application.credentials.dig(:lobstyr, :password_digest) || '' %>"
     session_expiry: 30

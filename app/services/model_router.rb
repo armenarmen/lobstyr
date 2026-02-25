@@ -49,9 +49,17 @@ class ModelRouter
   end
 
   def cheap_model
-    # Look for a configured cheap/fast model
+    # Find a cheap model from the same provider as the agent's primary model
     models = Rails.application.config.lobstyr[:models] || {}
-    cheap = models.keys.find { |k| k.to_s.include?("haiku") || k.to_s.include?("mini") }
-    cheap&.to_s
+    primary = models[@agent.primary_model&.to_sym]
+    return nil unless primary
+
+    provider = primary[:provider]
+    cheap = models.find do |key, config|
+      config[:provider] == provider &&
+        key.to_s != @agent.primary_model &&
+        (key.to_s.include?("haiku") || key.to_s.include?("mini"))
+    end
+    cheap&.first&.to_s
   end
 end

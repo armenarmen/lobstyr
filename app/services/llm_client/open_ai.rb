@@ -35,12 +35,19 @@ class LlmClient::OpenAi
     messages.each do |msg|
       case msg[:role].to_s
       when "user"
-        result << { role: "user", content: extract_text(msg[:content]) }
+        if msg[:content].is_a?(Array) && msg[:content].any? { |b| b[:type].to_s == "tool_result" }
+          # Tool results stored as user messages (Anthropic format) -> convert to OpenAI tool role
+          msg[:content].select { |b| b[:type].to_s == "tool_result" }.each do |tr|
+            result << { role: "tool", tool_call_id: tr[:tool_use_id], content: tr[:content].to_s }
+          end
+        else
+          result << { role: "user", content: extract_text(msg[:content]) }
+        end
       when "assistant"
         entry = { role: "assistant" }
         if msg[:content].is_a?(Array)
-          tool_calls = msg[:content].select { |b| b[:type] == "tool_use" }
-          text_parts = msg[:content].select { |b| b[:type] == "text" }
+          tool_calls = msg[:content].select { |b| b[:type].to_s == "tool_use" }
+          text_parts = msg[:content].select { |b| b[:type].to_s == "text" }
           entry[:content] = text_parts.map { |b| b[:text] }.join if text_parts.any?
           if tool_calls.any?
             entry[:tool_calls] = tool_calls.map do |tc|
@@ -56,9 +63,8 @@ class LlmClient::OpenAi
         end
         result << entry
       when "tool"
-        # Tool results in OpenAI format
         if msg[:content].is_a?(Array)
-          msg[:content].select { |b| b[:type] == "tool_result" }.each do |tr|
+          msg[:content].select { |b| b[:type].to_s == "tool_result" }.each do |tr|
             result << { role: "tool", tool_call_id: tr[:tool_use_id], content: tr[:content].to_s }
           end
         end

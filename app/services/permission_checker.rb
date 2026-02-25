@@ -27,18 +27,25 @@ class PermissionChecker
   def check
     # 1. Autonomy level
     return :deny if @agent.locked?
-    return :ask if @agent.supervised? && tool_requires_approval?
 
-    # 2. Explicit ToolApproval records
+    # 2. Explicit ToolApproval records (override everything)
     approval = find_matching_approval
     return approval.decision.to_sym if approval
 
-    # 3. Shell safety check
+    # 3. Full autonomy allows everything (after explicit overrides)
+    return :allow if @agent.full?
+
+    # 4. Shell safety check
     if @tool_name == "shell"
       return check_shell_safety
     end
 
-    # 4. Tool default permission
+    # 5. Supervised: check tool defaults
+    if @agent.supervised?
+      return :ask if tool_requires_approval?
+    end
+
+    # 6. Tool default permission
     tool_class = ToolRegistry.find(@tool_name)
     return :allow unless tool_class
 
