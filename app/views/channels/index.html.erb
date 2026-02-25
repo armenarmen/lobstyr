@@ -1,0 +1,66 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Channels</h1>
+    <div class="flex gap-2">
+      <%= link_to new_channel_path(platform: "telegram"),
+          class: "inline-flex items-center px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700" do %>
+        + Telegram
+      <% end %>
+      <%= link_to new_channel_path(platform: "slack"),
+          class: "inline-flex items-center px-3 py-2 bg-purple-600 text-white text-sm font-medium rounded-md hover:bg-purple-700" do %>
+        + Slack
+      <% end %>
+      <%= link_to new_channel_path(platform: "discord"),
+          class: "inline-flex items-center px-3 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700" do %>
+        + Discord
+      <% end %>
+    </div>
+  </div>
+
+  <% if @channels.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @channels.each do |channel| %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg"><%= platform_icon(channel.platform) %></span>
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white"><%= channel.platform.titleize %></h3>
+            </div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+              <%= channel.status == 'active' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400' %>">
+              <%= channel.status %>
+            </span>
+          </div>
+
+          <div class="text-sm text-gray-500 dark:text-gray-400 space-y-1 mb-4">
+            <% (channel.config.is_a?(Hash) ? channel.config : {}).each do |key, value| %>
+              <div class="flex justify-between">
+                <span><%= key.titleize %>:</span>
+                <span class="font-mono text-gray-700 dark:text-gray-300"><%= mask_config_value(key, value) %></span>
+              </div>
+            <% end %>
+          </div>
+
+          <% if channel.platform == "telegram" && channel.config.is_a?(Hash) && channel.config["bot_token"].present? %>
+            <div class="text-xs text-gray-400 dark:text-gray-500 mb-3">
+              Webhook URL: <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded"><%= webhooks_telegram_display_url(channel.config["bot_token"]) %></code>
+            </div>
+          <% end %>
+
+          <div class="flex gap-2">
+            <%= link_to "Edit", edit_channel_path(channel),
+                class: "text-sm text-indigo-600 dark:text-indigo-400 hover:underline" %>
+            <%= button_to "Delete", channel_path(channel), method: :delete,
+                class: "text-sm text-red-600 dark:text-red-400 hover:underline",
+                data: { turbo_confirm: "Delete this channel?" } %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <p class="text-gray-500 dark:text-gray-400 mb-4">No channels configured yet.</p>
+      <p class="text-sm text-gray-400 dark:text-gray-500">Add a channel to connect your agent to Telegram, Slack, or Discord.</p>
+    </div>
+  <% end %>
+</div>

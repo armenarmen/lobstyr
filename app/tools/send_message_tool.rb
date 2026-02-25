@@ -1,6 +1,6 @@
 class SendMessageTool < BaseTool
   def self.description
-    "Send a message through a channel (e.g., Telegram, web). Use this to proactively reach out to the user through a specific platform."
+    "Send a message through a channel (e.g., Telegram, Slack, Discord, web). Use this to proactively reach out to the user through a specific platform."
   end
 
   def self.input_schema
@@ -9,7 +9,8 @@ class SendMessageTool < BaseTool
       properties: {
         platform: {
           type: "string",
-          description: "The platform to send through (telegram, web)"
+          enum: %w[telegram slack discord web],
+          description: "The platform to send through (telegram, slack, discord, web)"
         },
         to: {
           type: "string",

@@ -3,7 +3,7 @@ import { createConsumer } from "@rails/actioncable"
 import { marked } from "marked"
 
 export default class extends Controller {
-  static targets = ["messages", "input", "form"]
+  static targets = ["messages", "input", "form", "renameForm", "title"]
   static values = { conversationId: Number }
 
   connect() {
@@ -18,6 +18,25 @@ export default class extends Controller {
     )
     this.currentAssistantEl = null
     this.scrollToBottom()
+
+    // Global function for approval buttons
+    window.lobstyrApproval = (toolName, decision, conversationId, btn) => {
+      const csrfToken = document.querySelector("meta[name='csrf-token']")?.content
+      btn.closest("[data-approval-buttons]").innerHTML = '<p class="text-xs text-gray-400">Processing...</p>'
+
+      fetch("/tool_approvals/respond", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({
+          tool_name: toolName,
+          decision: decision,
+          conversation_id: conversationId
+        })
+      })
+    }
   }
 
   disconnect() {
@@ -59,6 +78,9 @@ export default class extends Controller {
         break
       case "approval_request":
         this.showApprovalRequest(data)
+        break
+      case "approval_response":
+        this.handleApprovalResponse(data)
         break
       case "error":
         this.appendError(data.message)
@@ -135,15 +157,35 @@ export default class extends Controller {
   showApprovalRequest(data) {
     const wrapper = document.createElement("div")
     wrapper.className = "flex justify-start"
+    const approvalId = `approval-${Date.now()}`
     wrapper.innerHTML = `
-      <div class="max-w-[80%] rounded-lg px-4 py-2 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-900 dark:text-yellow-200 border border-yellow-300 dark:border-yellow-700">
+      <div class="max-w-[80%] rounded-lg px-4 py-2 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-900 dark:text-yellow-200 border border-yellow-300 dark:border-yellow-700" id="${approvalId}">
         <p class="font-semibold text-sm">Approval needed: ${this.escapeHtml(data.name)}</p>
         <pre class="mt-1 text-xs whitespace-pre-wrap">${this.escapeHtml(JSON.stringify(data.input, null, 2).substring(0, 300))}</pre>
-        <p class="text-xs mt-2 text-yellow-600 dark:text-yellow-400">Tool approval required. Configure in Settings > Tool Approvals.</p>
+        <div class="flex gap-2 mt-3" data-approval-buttons>
+          <button onclick="window.lobstyrApproval('${this.escapeHtml(data.name)}', 'allow', ${this.conversationIdValue}, this)"
+                  class="px-3 py-1 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700">
+            Approve
+          </button>
+          <button onclick="window.lobstyrApproval('${this.escapeHtml(data.name)}', 'deny', ${this.conversationIdValue}, this)"
+                  class="px-3 py-1 bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700">
+            Deny
+          </button>
+        </div>
       </div>
     `
     this.messagesTarget.appendChild(wrapper)
     this.scrollToBottom()
+  }
+
+  handleApprovalResponse(data) {
+    // Remove all approval buttons for this tool
+    const buttons = this.messagesTarget.querySelectorAll("[data-approval-buttons]")
+    buttons.forEach(el => {
+      el.innerHTML = `<p class="text-xs mt-1 ${data.decision === 'allow' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">
+        ${data.decision === 'allow' ? 'Approved — re-running...' : 'Denied'}
+      </p>`
+    })
   }
 
   appendError(message) {
@@ -175,6 +217,12 @@ export default class extends Controller {
     const div = document.createElement("div")
     div.textContent = text || ""
     return div.innerHTML
+  }
+
+  toggleRename() {
+    if (this.hasRenameFormTarget) {
+      this.renameFormTarget.classList.toggle("hidden")
+    }
   }
 
   scrollToBottom() {

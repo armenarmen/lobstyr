@@ -1,0 +1,19 @@
+user_name:
+  agent: default
+  category: user_preference
+  key: user_name
+  content: "User's name is Armen"
+  last_accessed_at: <%= 1.day.ago.to_fs(:db) %>
+
+timezone:
+  agent: default
+  category: user_preference
+  key: timezone
+  content: "User prefers Pacific time"
+  last_accessed_at: <%= 2.days.ago.to_fs(:db) %>
+
+project_fact:
+  agent: default
+  category: fact
+  content: "The Lobstyr project uses Rails 8 with SQLite"
+  last_accessed_at: <%= 3.days.ago.to_fs(:db) %>

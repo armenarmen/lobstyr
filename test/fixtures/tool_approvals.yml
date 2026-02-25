@@ -1,0 +1,20 @@
+allow_git:
+  agent: default
+  tool_name: shell
+  pattern: "git.*"
+  decision: allow
+  reason: "Git commands are safe"
+
+deny_rm:
+  agent: default
+  tool_name: shell
+  pattern: "rm -rf.*"
+  decision: deny
+  reason: "Dangerous deletion"
+
+allow_file_read:
+  agent: default
+  tool_name: file_read
+  pattern: ""
+  decision: allow
+  reason: "Reading files is safe"

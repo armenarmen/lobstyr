@@ -1,0 +1,116 @@
+<div class="max-w-2xl space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+    <%= @channel.new_record? ? "New #{@channel.platform.titleize} Channel" : "Edit #{@channel.platform.titleize} Channel" %>
+  </h1>
+
+  <%= form_with model: @channel, class: "space-y-6" do |f| %>
+    <% if @channel.errors.any? %>
+      <div class="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 p-4 rounded-md">
+        <ul class="list-disc list-inside text-sm">
+          <% @channel.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= f.hidden_field :platform %>
+
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700 space-y-4">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Status</h2>
+      <div>
+        <%= f.label :status, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+        <%= f.select :status, [["Active", "active"], ["Paused", "paused"]],
+            {}, class: "mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2" %>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700 space-y-4">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white"><%= @channel.platform.titleize %> Configuration</h2>
+
+      <% case @channel.platform %>
+      <% when "telegram" %>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Bot Token</label>
+          <input type="text" name="channel[config][bot_token]"
+                 value="<%= @channel.config&.dig('bot_token') %>"
+                 placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Get this from <a href="https://t.me/BotFather" class="underline" target="_blank">@BotFather</a> on Telegram.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Allowed Chat IDs (optional)</label>
+          <input type="text" name="channel[config][allowed_chat_ids]"
+                 value="<%= @channel.config&.dig('allowed_chat_ids') %>"
+                 placeholder="12345678,87654321"
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Comma-separated chat IDs. Leave blank to allow all.</p>
+        </div>
+
+      <% when "slack" %>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Bot Token</label>
+          <input type="text" name="channel[config][bot_token]"
+                 value="<%= @channel.config&.dig('bot_token') %>"
+                 placeholder="xoxb-..."
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Bot User OAuth Token from your Slack app settings.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Signing Secret</label>
+          <input type="text" name="channel[config][signing_secret]"
+                 value="<%= @channel.config&.dig('signing_secret') %>"
+                 placeholder="abc123..."
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Used to verify incoming webhook requests.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Default Channel ID (optional)</label>
+          <input type="text" name="channel[config][default_channel_id]"
+                 value="<%= @channel.config&.dig('default_channel_id') %>"
+                 placeholder="C0123456789"
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Default Slack channel for outbound messages.</p>
+        </div>
+
+      <% when "discord" %>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Bot Token</label>
+          <input type="text" name="channel[config][bot_token]"
+                 value="<%= @channel.config&.dig('bot_token') %>"
+                 placeholder="MTIz..."
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Bot token from the Discord Developer Portal.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Application ID</label>
+          <input type="text" name="channel[config][application_id]"
+                 value="<%= @channel.config&.dig('application_id') %>"
+                 placeholder="123456789012345678"
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Public Key</label>
+          <input type="text" name="channel[config][public_key]"
+                 value="<%= @channel.config&.dig('public_key') %>"
+                 placeholder="abc123..."
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Used to verify incoming interaction requests.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Default Channel ID (optional)</label>
+          <input type="text" name="channel[config][default_channel_id]"
+                 value="<%= @channel.config&.dig('default_channel_id') %>"
+                 placeholder="123456789012345678"
+                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 font-mono">
+        </div>
+      <% end %>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <%= link_to "Cancel", channels_path, class: "text-sm text-gray-500 dark:text-gray-400 hover:underline" %>
+      <%= f.submit @channel.new_record? ? "Create Channel" : "Update Channel",
+          class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+    </div>
+  <% end %>
+</div>

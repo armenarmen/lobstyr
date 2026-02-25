@@ -1,0 +1,23 @@
+default:
+  name: Lobstyr
+  soul: "You are Lobstyr, a helpful AI assistant."
+  heartbeat_instructions: "Check system status."
+  heartbeat_interval_minutes: 30
+  heartbeat_enabled: true
+  primary_model: claude_sonnet
+  heartbeat_model: claude_haiku
+  autonomy_level: 1
+
+full_autonomy:
+  name: FullBot
+  soul: "You are a fully autonomous bot."
+  primary_model: claude_sonnet
+  heartbeat_model: claude_haiku
+  autonomy_level: 0
+
+locked:
+  name: LockedBot
+  soul: "You are a locked bot."
+  primary_model: claude_sonnet
+  heartbeat_model: claude_haiku
+  autonomy_level: 2

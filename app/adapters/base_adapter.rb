@@ -1,6 +1,8 @@
 class BaseAdapter
   ADAPTERS = {
     "telegram" => "TelegramAdapter",
+    "slack" => "SlackAdapter",
+    "discord" => "DiscordAdapter",
     "web" => "WebAdapter"
   }.freeze
 

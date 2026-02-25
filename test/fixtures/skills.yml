@@ -1,0 +1,27 @@
+web_research:
+  agent: default
+  name: Web Research
+  slug: web-research
+  instructions: "When asked to research, use web_search and web_fetch tools."
+  enabled: true
+  source: database
+  metadata:
+    triggers:
+      - research
+      - search
+      - find
+
+always_on:
+  name: General Assistant
+  slug: general-assistant
+  instructions: "Always be helpful and concise."
+  enabled: true
+  source: database
+
+disabled_skill:
+  agent: default
+  name: Disabled Skill
+  slug: disabled-skill
+  instructions: "This should not be loaded."
+  enabled: false
+  source: database

@@ -1,0 +1,14 @@
+user_hello:
+  conversation: web_chat
+  role: user
+  content: "Hello, how are you?"
+
+assistant_reply:
+  conversation: web_chat
+  role: assistant
+  content: "I'm doing well, thanks for asking!"
+
+user_technical:
+  conversation: long_chat
+  role: user
+  content: "Please implement a new authentication system with OAuth2 support. Here's the design document with detailed requirements..."

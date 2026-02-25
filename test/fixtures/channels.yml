@@ -1,0 +1,29 @@
+web:
+  agent: default
+  platform: web
+  status: active
+  config:
+    type: web
+
+telegram:
+  agent: default
+  platform: telegram
+  status: active
+  config:
+    bot_token: "123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
+
+slack:
+  agent: default
+  platform: slack
+  status: active
+  config:
+    bot_token: "xoxb-test-token"
+    signing_secret: "test_secret"
+
+paused_discord:
+  agent: default
+  platform: discord
+  status: paused
+  config:
+    bot_token: "test_discord_token"
+    public_key: "test_public_key"

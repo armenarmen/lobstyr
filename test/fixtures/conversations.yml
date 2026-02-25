@@ -1,0 +1,21 @@
+web_chat:
+  agent: default
+  session_key: web_abc123
+  channel_type: web
+  title: "Test Conversation"
+  last_activity_at: <%= 1.hour.ago.to_fs(:db) %>
+
+telegram_chat:
+  agent: default
+  session_key: telegram_xyz789
+  channel_type: telegram
+  channel_identifier: "12345678"
+  title: "Telegram Chat"
+  last_activity_at: <%= 2.hours.ago.to_fs(:db) %>
+
+long_chat:
+  agent: default
+  session_key: long_chat_001
+  channel_type: web
+  title: "Long Conversation"
+  last_activity_at: <%= 30.minutes.ago.to_fs(:db) %>
