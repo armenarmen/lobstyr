@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { createConsumer } from "@rails/actioncable"
+import { marked } from "marked"
 
 export default class extends Controller {
   static targets = ["messages", "input", "form"]
@@ -71,7 +72,9 @@ export default class extends Controller {
 
     const bubble = document.createElement("div")
     bubble.className = `max-w-[80%] rounded-lg px-4 py-2 ${this.roleClasses(role)}`
-    bubble.innerHTML = `<div class="prose prose-sm dark:prose-invert max-w-none">${this.escapeHtml(content)}</div>`
+
+    const rendered = role === "user" ? this.escapeHtml(content) : this.renderMarkdown(content)
+    bubble.innerHTML = `<div class="prose prose-sm dark:prose-invert max-w-none">${rendered}</div>`
 
     wrapper.appendChild(bubble)
     this.messagesTarget.appendChild(wrapper)
@@ -95,7 +98,7 @@ export default class extends Controller {
 
   finalizeAssistantMessage(content) {
     if (this.currentAssistantEl) {
-      this.currentAssistantEl.innerHTML = this.escapeHtml(content)
+      this.currentAssistantEl.innerHTML = this.renderMarkdown(content)
       this.currentAssistantEl = null
     } else {
       this.appendMessage("assistant", content)
@@ -161,6 +164,11 @@ export default class extends Controller {
       case "assistant": return "bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white"
       default: return "bg-gray-100 dark:bg-gray-700"
     }
+  }
+
+  renderMarkdown(text) {
+    if (!text) return ""
+    return marked.parse(text, { breaks: true })
   }
 
   escapeHtml(text) {
